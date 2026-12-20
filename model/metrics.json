@@ -1,0 +1,184 @@
+{
+  "threshold": 0.8,
+  "test_days": 15330,
+  "accuracy": 0.9761904761904762,
+  "precision": 0.8949152542372881,
+  "recall": 0.8141865844255975,
+  "f1": 0.8526443278159064,
+  "confusion": {
+    "tn": 13909,
+    "fp": 124,
+    "fn": 241,
+    "tp": 1056
+  },
+  "per_city": {
+    "Agra": {
+      "test_days": 730,
+      "cold_days_test": 8,
+      "cold_days_all": 21,
+      "precision": 0.6666666666666666,
+      "recall": 0.75,
+      "f1": 0.7058823529411765
+    },
+    "Ahmedabad": {
+      "test_days": 730,
+      "cold_days_test": 0,
+      "cold_days_all": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null
+    },
+    "Amritsar": {
+      "test_days": 730,
+      "cold_days_test": 40,
+      "cold_days_all": 88,
+      "precision": 0.717948717948718,
+      "recall": 0.7,
+      "f1": 0.7088607594936709
+    },
+    "Bhopal": {
+      "test_days": 730,
+      "cold_days_test": 0,
+      "cold_days_all": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null
+    },
+    "Chandigarh": {
+      "test_days": 730,
+      "cold_days_test": 4,
+      "cold_days_all": 7,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "Dehradun": {
+      "test_days": 730,
+      "cold_days_test": 24,
+      "cold_days_all": 70,
+      "precision": 0.4782608695652174,
+      "recall": 0.4583333333333333,
+      "f1": 0.46808510638297873
+    },
+    "Delhi": {
+      "test_days": 730,
+      "cold_days_test": 7,
+      "cold_days_all": 16,
+      "precision": 0.75,
+      "recall": 0.42857142857142855,
+      "f1": 0.5454545454545454
+    },
+    "Gwalior": {
+      "test_days": 730,
+      "cold_days_test": 1,
+      "cold_days_all": 8,
+      "precision": 0.3333333333333333,
+      "recall": 1.0,
+      "f1": 0.5
+    },
+    "Indore": {
+      "test_days": 730,
+      "cold_days_test": 0,
+      "cold_days_all": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null
+    },
+    "Jaipur": {
+      "test_days": 730,
+      "cold_days_test": 1,
+      "cold_days_all": 19,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "Jammu": {
+      "test_days": 730,
+      "cold_days_test": 41,
+      "cold_days_all": 90,
+      "precision": 0.45,
+      "recall": 0.43902439024390244,
+      "f1": 0.4444444444444444
+    },
+    "Jodhpur": {
+      "test_days": 730,
+      "cold_days_test": 0,
+      "cold_days_all": 2,
+      "precision": null,
+      "recall": null,
+      "f1": null
+    },
+    "Kanpur": {
+      "test_days": 730,
+      "cold_days_test": 7,
+      "cold_days_all": 17,
+      "precision": 0.8,
+      "recall": 0.5714285714285714,
+      "f1": 0.6666666666666666
+    },
+    "Lucknow": {
+      "test_days": 730,
+      "cold_days_test": 4,
+      "cold_days_all": 14,
+      "precision": 0.3333333333333333,
+      "recall": 0.25,
+      "f1": 0.2857142857142857
+    },
+    "Ludhiana": {
+      "test_days": 730,
+      "cold_days_test": 27,
+      "cold_days_all": 64,
+      "precision": 0.7333333333333333,
+      "recall": 0.8148148148148148,
+      "f1": 0.7719298245614035
+    },
+    "Manali": {
+      "test_days": 730,
+      "cold_days_test": 277,
+      "cold_days_all": 461,
+      "precision": 0.9207317073170732,
+      "recall": 0.5451263537906137,
+      "f1": 0.6848072562358276
+    },
+    "Nainital": {
+      "test_days": 730,
+      "cold_days_test": 224,
+      "cold_days_all": 477,
+      "precision": 0.9145299145299145,
+      "recall": 0.9553571428571429,
+      "f1": 0.9344978165938864
+    },
+    "Patna": {
+      "test_days": 730,
+      "cold_days_test": 0,
+      "cold_days_all": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null
+    },
+    "Shimla": {
+      "test_days": 730,
+      "cold_days_test": 298,
+      "cold_days_all": 785,
+      "precision": 0.9438943894389439,
+      "recall": 0.959731543624161,
+      "f1": 0.9517470881863561
+    },
+    "Srinagar": {
+      "test_days": 730,
+      "cold_days_test": 333,
+      "cold_days_all": 872,
+      "precision": 0.9749216300940439,
+      "recall": 0.933933933933934,
+      "f1": 0.9539877300613497
+    },
+    "Varanasi": {
+      "test_days": 730,
+      "cold_days_test": 1,
+      "cold_days_all": 1,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    }
+  }
+}

@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ColdWave AI - Cold risk intelligence for India</title>
+<meta name="description" content="Live cold-weather monitoring, safety guidance and a machine-learning cold-risk model for Indian cities.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<a class="skip" href="#dashboard">Skip to dashboard</a>
+
+<header class="top">
+  <div class="top-in">
+    <a class="logo" href="#home" aria-label="ColdWave AI home">
+      <svg width="28" height="28" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M2 12c4-6 8-6 12 0s8 6 12 0 4-3 4-3"/><path d="M2 22c4-6 8-6 12 0s8 6 12 0 4-3 4-3" opacity=".55"/></svg>
+      ColdWave AI
+    </a>
+    <nav aria-label="Main">
+      <a href="#monitor">Risk map</a><a href="#dashboard">Dashboard</a><a href="#safety">Safety</a><a href="#history">History</a><a href="#model">Model</a>
+    </nav>
+    <span class="status" id="status" role="status"><i></i><span>Checking API</span></span>
+  </div>
+</header>
+
+<main>
+<!-- HERO -->
+<section id="home" class="hero">
+  <div class="hero-in">
+    <div class="hero-copy">
+      <p class="eyebrow">Winter safety for 21 Indian cities</p>
+      <h1>See the cold coming. Stay ready.</h1>
+      <p class="lead">ColdWave AI turns live weather into clear, city-by-city cold alerts and practical safety guidance, backed by a machine-learning model you can inspect.</p>
+      <div class="cta">
+        <a class="btn primary" href="#dashboard">Open dashboard</a>
+        <a class="btn ghost-dark" href="#model">How the model works</a>
+      </div>
+      <label class="quick">
+        <span>Check a city now</span>
+        <select id="quick-city" aria-label="Choose a city to open in the dashboard"></select>
+      </label>
+      <div class="geo-row"><button type="button" class="btn ghost-dark small" id="geo-btn">Use my location</button><span id="geo-msg" class="muted-d" role="status"></span></div>
+    </div>
+    <aside class="hero-card" aria-labelledby="coldest-h">
+      <h2 id="coldest-h">Coldest forecast minimums</h2>
+      <p class="muted-d">Across all monitored cities, from the live forecast.</p>
+      <ol id="coldest-list" class="coldest"><li class="muted-d">Loading forecast...</li></ol>
+    </aside>
+  </div>
+</section>
+
+<div class="notice"><div class="wrap-s">
+  <b>How to read ColdWave:</b> a "cold day" here means a minimum of 5&nbsp;&deg;C or below, a project-defined threshold. It is not an IMD cold-wave declaration and does not replace official alerts.
+</div></div>
+
+<!-- RISK MAP -->
+<section id="monitor" class="sec">
+  <div class="wrap">
+    <div class="sec-head">
+      <div><p class="eyebrow dark">Live monitoring</p><h2>India risk map</h2><p class="sub">Markers show each city's forecast minimum. They are weather readings, not model predictions.</p></div>
+      <div class="picker"><span class="hint" id="monitor-updated"></span><button type="button" class="btn outline" id="monitor-refresh">Refresh all</button></div>
+    </div>
+    <div class="legend" aria-label="Map legend"><span><i style="background:#D97706"></i>5 &deg;C or below</span><span><i style="background:#0A6EA8"></i>5 to 10 &deg;C</span><span><i style="background:#0F8A5F"></i>Above 10 &deg;C</span><span><i style="background:#7C2D12"></i>2 &deg;C or below (severe)</span></div>
+    <div id="risk-map" aria-label="Map of supported India cities"></div>
+    <div class="city-grid" id="city-grid"><p class="hint">Loading monitored cities...</p></div>
+  </div>
+</section>
+
+<!-- DASHBOARD -->
+<section id="dashboard" class="sec alt">
+  <div class="wrap">
+    <div class="sec-head">
+      <div><p class="eyebrow dark">City dashboard</p><h2>Weather and cold-risk status</h2></div>
+      <div class="picker">
+        <label>City <select id="city"></select></label>
+        <button type="button" class="btn outline" id="refresh">Refresh</button>
+        <button type="button" class="btn outline" id="share" disabled>Share summary</button>
+      </div>
+    </div>
+    <p class="hint" id="wstatus">Select a city. Weather is fetched automatically from Open-Meteo.</p>
+    <p class="err" id="err" role="alert" hidden></p>
+
+    <div class="grid2">
+      <div class="card">
+        <h3>Current conditions <small id="cur-time"></small></h3>
+        <div class="tiles" id="tiles"><p class="hint">No city selected.</p></div>
+      </div>
+      <div class="card result" id="result" aria-live="polite">
+        <h3>ML cold-risk prediction</h3>
+        <div class="gauge">
+          <svg viewBox="0 0 120 120" aria-hidden="true">
+            <circle class="track" cx="60" cy="60" r="52"/>
+            <circle class="arc" id="arc" cx="60" cy="60" r="52" transform="rotate(-90 60 60)"/>
+            <line class="tick" x1="60" y1="1" x2="60" y2="15" transform="rotate(288 60 60)"/>
+          </svg>
+          <div class="gnum"><b id="pct">--</b><span>probability</span></div>
+        </div>
+        <span class="badge" id="badge">Select a city</span>
+        <p id="explain" class="explain">Choose a city to see weather and the model status. The tick marks the 80% alert threshold.</p>
+        <details id="prep" hidden><summary>Model input prepared from Open-Meteo</summary><pre id="prep-json"></pre></details>
+      </div>
+    </div>
+
+    <div class="card gap">
+      <h3>Open-Meteo forecast <small>weather-model data, not an ML prediction</small></h3>
+      <div class="scroll"><table class="fc" id="fc"><tbody><tr><td class="hint">No city selected.</td></tr></tbody></table></div>
+    </div>
+
+    <div class="charts">
+      <div class="card"><h3>Temperature</h3><div class="chart-box"><canvas id="cTemp" aria-label="Temperature forecast chart" role="img"></canvas></div></div>
+      <div class="card"><h3>Wind speed</h3><div class="chart-box"><canvas id="cWind" aria-label="Wind speed forecast chart" role="img"></canvas></div></div>
+      <div class="card"><h3>Humidity</h3><div class="chart-box"><canvas id="cHum" aria-label="Humidity forecast chart" role="img"></canvas></div></div>
+    </div>
+    <p class="hint">All values come from the Open-Meteo Forecast API. Nothing is generated or filled in locally.</p>
+  </div>
+</section>
+
+<!-- SAFETY -->
+<section id="safety" class="sec">
+  <div class="wrap">
+    <div class="sec-head"><div><p class="eyebrow dark">Stay safe</p><h2>Winter safety advisor</h2><p class="sub">Guidance generated from the forecast for your city.</p></div></div>
+    <div class="grid2">
+      <div class="card">
+        <div class="card-head"><h3>City-specific guidance</h3><label>City <select id="advisor-city"></select></label></div>
+        <div id="advisor-output" class="advisor-output"><p class="hint">Select a city for safety guidance.</p></div>
+      </div>
+      <div class="card">
+        <h3>Protecting vulnerable people</h3>
+        <p class="muted">Use these prompts to plan community checks, shelter, heating, transport and medical support.</p>
+        <div id="population-output" class="population-output"><p class="hint">Select a city to see guidance.</p></div>
+      </div>
+    </div>
+    <div class="card gap">
+      <div class="card-head"><h3>Winter preparedness checklist</h3><button type="button" class="btn outline small" id="check-reset">Reset</button></div>
+      <p class="muted">Tick items as you finish them. Your list is saved on this device.</p>
+      <ul class="checklist" id="checklist">
+        <li><label><input type="checkbox" data-k="layers"> Warm layers, cap, gloves and socks ready</label></li>
+        <li><label><input type="checkbox" data-k="heat"> Heating is safe and the room is ventilated</label></li>
+        <li><label><input type="checkbox" data-k="meds"> Regular medicines stocked for a week</label></li>
+        <li><label><input type="checkbox" data-k="check"> Plan to check on older neighbours and children</label></li>
+        <li><label><input type="checkbox" data-k="power"> Phone and power bank charged</label></li>
+        <li><label><input type="checkbox" data-k="sos"> Emergency number saved: 112</label></li>
+      </ul>
+    </div>
+    <div class="card gap">
+      <div class="card-head"><h3>Cold weather alerts</h3><button type="button" class="btn outline" id="alert-notify">Enable notifications</button></div>
+      <div id="alerts-output"><p class="hint">Loading forecast alerts...</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- HISTORY -->
+<section id="history" class="sec alt">
+  <div class="wrap">
+    <div class="sec-head"><div><p class="eyebrow dark">Past 30 days</p><h2>Historical weather</h2><p class="sub">Read-only observations from the Open-Meteo Archive.</p></div>
+      <div class="picker"><label>City <select id="history-city"></select></label></div></div>
+    <div class="card">
+      <p class="hint" id="history-status">Loading archive observations...</p>
+      <div class="metrics" id="history-metrics"></div>
+    </div>
+  </div>
+</section>
+
+<!-- MODEL -->
+<section id="model" class="sec">
+  <div class="wrap">
+    <div class="sec-head"><div><p class="eyebrow dark">Transparency</p><h2>About the model</h2><p class="sub">What it predicts, how well it did on held-out data, and where its limits are.</p></div></div>
+    <div class="grid2">
+      <div class="card">
+        <h3>Configuration</h3>
+        <dl class="spec">
+          <dt>Algorithm</dt><dd>Random Forest classifier</dd>
+          <dt>Estimators</dt><dd id="m-n">200</dd>
+          <dt>Maximum depth</dt><dd id="m-d">10</dd>
+          <dt>Class weight</dt><dd id="m-w">balanced</dd>
+          <dt>Alert threshold</dt><dd>80%</dd>
+          <dt>Target</dt><dd>Next-day minimum temperature &le; 5&nbsp;&deg;C</dd>
+        </dl>
+        <p class="hint">Estimators, depth and class weight are read from the loaded model when the API is online.</p>
+      </div>
+      <div class="card">
+        <h3>Final test evaluation <small>2024&ndash;2025</small></h3>
+        <div class="metrics">
+          <div><b>97.6%</b>Accuracy</div><div><b>89.5%</b>Precision<small>Cold risk</small></div>
+          <div><b>81.4%</b>Recall<small>Cold risk</small></div><div><b>85.3%</b>F1-score<small>Cold risk</small></div>
+        </div>
+        <table class="cm"><caption>Confusion matrix, 15,330 test days</caption>
+          <tr><th></th><th scope="col">Predicted no risk</th><th scope="col">Predicted risk</th></tr>
+          <tr><th scope="row">Actual no risk</th><td>13,909</td><td class="bad">124</td></tr>
+          <tr><th scope="row">Actual risk</th><td class="bad">241</td><td class="good">1,056</td></tr>
+        </table>
+      </div>
+    </div>
+    <div class="card gap">
+      <h3>Forecast-input compatibility check</h3>
+      <div class="scroll"><table class="fc compat">
+        <tr><th>Check</th><th>Training data</th><th>Dashboard input</th><th>Result</th></tr>
+        <tr><td>Variables</td><td>7 daily variables, Archive API</td><td>Same 7 names, Forecast API</td><td class="good">Match</td></tr>
+        <tr><td>Units, timezone, location</td><td>&deg;C, %, km/h, mm, hPa; Asia/Kolkata; fixed city coordinates</td><td>Same, requested explicitly</td><td class="good">Match</td></tr>
+        <tr><td>Data source</td><td>Observed past days (archive)</td><td>Historical Forecast API, 2024&ndash;2025</td><td class="good">Compared across 21 cities</td></tr>
+        <tr><td>Prediction quality</td><td>Archive inputs: 89% precision, 81% recall, 85% F1</td><td>Forecast inputs: 89% precision, 77% recall, 83% F1</td><td class="good">99.3% decision agreement</td></tr>
+      </table></div>
+      <p><b>Result:</b> forecast inputs passed the historical compatibility check, so live forecast predictions are enabled. These are experimental estimates, not official meteorological warnings.</p>
+    </div>
+    <div class="card gap caveat">
+      <h3>Read these results with care</h3>
+      <p>The model was trained on 2021&ndash;2023 and tested on historical 2024&ndash;2025 data for 21 cities. Srinagar supplies 872 of the 3,012 cold-risk days (29%). Performance varies by city. Ahmedabad, Bhopal, Indore and Patna had no observed cold-risk days in the training data, so estimates for them rely on patterns learned across the shared dataset and should be treated cautiously. The 80% threshold was chosen on 2023 validation data.</p>
+      <p>Historical forecast inputs achieved 83% F1 with 99.3% decision agreement against archive inputs. Live forecasts can still be wrong; use official IMD alerts for decisions.</p>
+    </div>
+  </div>
+</section>
+
+<section id="about" class="sec alt">
+  <div class="wrap-s">
+    <h2>About ColdWave AI</h2>
+    <p>ColdWave AI is an AI-powered winter safety prototype that analyzes weather parameters to identify potential low-temperature risk. It supports winter preparedness, weather awareness and risk monitoring across 21 Indian cities: Agra, Ahmedabad, Amritsar, Bhopal, Chandigarh, Dehradun, Delhi, Gwalior, Indore, Jaipur, Jammu, Jodhpur, Kanpur, Lucknow, Ludhiana, Manali, Nainital, Patna, Shimla, Srinagar and Varanasi.</p>
+    <p>It uses Open-Meteo weather data and a machine-learning classification model.</p>
+    <p class="disclaimer"><b>Experimental prototype.</b> This is a decision-support tool, not an official meteorological warning system. Its outputs do not replace IMD alerts.</p>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap foot"><span><b>ColdWave AI</b> &middot; experimental prototype</span><span>Weather data: <a href="https://open-meteo.com/">Open-Meteo</a> &middot; Map: &copy; OpenStreetMap contributors</span></div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
